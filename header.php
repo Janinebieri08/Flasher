@@ -56,9 +56,9 @@ $activeCat = $_GET['category'] ?? '';
         }
 
         .brand img {
-            height: 52px;
+            height: 100px;
             width: auto;
-            max-width: 190px;
+            max-width: 600px;
             display: block;
             object-fit: contain;
         }
@@ -239,21 +239,13 @@ $activeCat = $_GET['category'] ?? '';
             background-color: var(--bg-card);
             border: 1px solid #572a8f;
         }
-
-        .brand img {
-            height: 100px;
-            width: auto;
-            max-width: 600px;
-            display: block;
-            object-fit: contain;
-        }
     </style>
 </head>
 
 <body>
     <header>
         <a class="brand" href="index.php">
-            <img src="flasher/images/logo.png" alt="Flasher Logo">
+            <img src="flasher/images/logo.png?v=5" alt="Flasher Logo">
         </a>
         <nav aria-label="Hauptnavigation">
             <a href="index.php" class="<?= ($currentPage === 'index.php' && $activeCat === '') ? 'active' : '' ?>">Alle Produkte</a>
