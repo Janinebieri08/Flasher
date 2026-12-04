@@ -45,6 +45,27 @@ $sql .= " ORDER BY p.product_id ASC";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $products = $stmt->fetchAll();
+
+/**
+ * Löst Bildpfade aus image_url auf, sodass sowohl 'images/...' als auch 'flasher/images/...' funktionieren.
+ */
+function resolveProductImageSrc(string $rawImg): string
+{
+    $clean = ltrim(trim($rawImg), '/');
+    if ($clean === '') {
+        return '';
+    }
+    if (preg_match('#^https?://#i', $clean)) {
+        return $clean;
+    }
+    if (str_starts_with($clean, 'flasher/')) {
+        return $clean;
+    }
+    if (str_starts_with($clean, 'images/') && is_dir(__DIR__ . '/flasher/images')) {
+        return 'flasher/' . $clean;
+    }
+    return $clean;
+}
 ?>
 
 <section class="hero">
@@ -97,19 +118,14 @@ $products = $stmt->fetchAll();
             <?php else: ?>
                 <?php foreach ($products as $p): ?>
                     <?php
-                    $rawImg = trim((string)($p['image_url'] ?? ''));
-                    $imgSrc = '';
-                    if ($rawImg !== '') {
-                        $imgSrc = (str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://') || str_starts_with($rawImg, 'images/'))
-                            ? $rawImg
-                            : 'images/' . ltrim($rawImg, '/');
-                    }
+                    $imgSrc = resolveProductImageSrc((string)($p['image_url'] ?? ''));
+                    $hasAlc = ((int)($p['alcohol'] ?? 0)) === 1;
+                    $alcVal = number_format((float)($p['alcohol_content'] ?? 0), 2, '.', '');
                     ?>
                     <tr>
                         <td>
                             <?php if ($imgSrc !== ''): ?>
-                                <img src="<?= htmlspecialchars($imgSrc) ?>"
-                                    alt="<?= htmlspecialchars($p['name']) ?>"
+                                <img src="<?= htmlspecialchars($imgSrc) ?>" alt="<?= htmlspecialchars((string)$p['name']) ?>"
                                     style="width: 64px; height: 44px; object-fit: cover; border-radius: 6px; display: block;"
                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                                 <span class="img-placeholder" style="display: none;">Bild</span>
@@ -119,21 +135,15 @@ $products = $stmt->fetchAll();
                         </td>
                         <td><?= (int)$p['product_id'] ?></td>
                         <td>
-                            <strong><?= htmlspecialchars($p['name']) ?></strong>
+                            <strong><?= htmlspecialchars((string)$p['name']) ?></strong>
                             <?php if (!empty($p['description'])): ?>
-                                <br><span style="color: #cbbde6; font-size: 0.88rem;"><?= htmlspecialchars($p['description']) ?></span>
+                                <br><span style="color: var(--text-muted); font-size: 0.85rem;"><?= htmlspecialchars((string)$p['description']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td><span class="badge"><?= htmlspecialchars($p['category_name']) ?></span></td>
-                        <td>
-                            <?php if (!empty($p['alcohol'])): ?>
-                                ja (<?= htmlspecialchars((string)$p['alcohol_content']) ?> %)
-                            <?php else: ?>
-                                nein
-                            <?php endif; ?>
-                        </td>
-                        <td><?= (int)$p['stock_quantity'] ?></td>
-                        <td>CHF <?= number_format((float)$p['price'], 2, '.', '') ?></td>
+                        <td><span class="badge"><?= htmlspecialchars((string)$p['category_name']) ?></span></td>
+                        <td><?= $hasAlc ? 'ja (' . htmlspecialchars($alcVal) . '%)' : 'nein' ?></td>
+                        <td><?= (int)($p['stock_quantity'] ?? 0) ?></td>
+                        <td>CHF <?= number_format((float)($p['price'] ?? 0), 2, '.', '') ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
