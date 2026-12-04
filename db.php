@@ -3,7 +3,7 @@ $host = 'localhost';
 $port = '3306';
 $dbname = 'isabel-gaechter_';
 $user = 'flasher';
-$pass = 'NEUES_PASSWORT';
+$pass = '';
 
 try {
     $pdo = new PDO(
