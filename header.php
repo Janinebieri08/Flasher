@@ -24,17 +24,22 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 32px;
+            padding: 12px 32px;
             background-color: #1a0b2e;
             border-bottom: 1px solid #381861;
         }
 
         .brand {
-            font-weight: bold;
-            font-size: 1.2rem;
-            letter-spacing: 1px;
-            color: #e5e9f0;
+            display: inline-flex;
+            align-items: center;
             text-decoration: none;
+        }
+
+        .brand img {
+            height: 44px;
+            width: auto;
+            display: block;
+            object-fit: contain;
         }
 
         nav a {
@@ -145,7 +150,9 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
 <body>
     <header>
-        <a class="brand" href="index.php">FLASHER</a>
+        <a class="brand" href="index.php">
+            <img src="images/Logo_Datenbank_Hintergrund.jpg" alt="Flasher Logo">
+        </a>
         <nav>
             <a href="index.php" class="<?= $currentPage === 'index.php' ? 'active' : '' ?>">Alle Produkte</a>
             <a href="index.php?category=1" class="<?= (($_GET['category'] ?? '') === '1') ? 'active' : '' ?>">Cocktailpulver</a>
@@ -153,8 +160,4 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             <a href="index.php?category=3" class="<?= (($_GET['category'] ?? '') === '3') ? 'active' : '' ?>">Liquid</a>
             <a href="index.php?category=4" class="<?= (($_GET['category'] ?? '') === '4') ? 'active' : '' ?>">Geschenkboxen</a>
             <a href="events.php" class="<?= $currentPage === 'events.php' ? 'active' : '' ?>">Events</a>
-            <a href="admin.php" class="<?= $currentPage === 'admin.php' ? 'active' : '' ?>">Verwalten</a>
-            <a href="orders.php" class="<?= $currentPage === 'orders.php' ? 'active' : '' ?>">Bestellungen</a>
-        </nav>
-    </header>
-    <main>
+            <a href="admin.php"
