@@ -241,9 +241,9 @@ $activeCat = $_GET['category'] ?? '';
         }
 
         .brand img {
-            height: 200px;
+            height: 100px;
             width: auto;
-            max-width: 400px;
+            max-width: 600px;
             display: block;
             object-fit: contain;
         }
