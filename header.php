@@ -1,5 +1,6 @@
 <?php
 $currentPage = basename($_SERVER['PHP_SELF']);
+$activeCat = $_GET['category'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -7,8 +8,20 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flasher – Cocktails in einem Flash</title>
+    <title>Flasher – Cocktailpulver &amp; Zubehör</title>
     <style>
+        :root {
+            --bg-dark: #10061c;
+            --bg-panel: #1b0b30;
+            --bg-card: #24103f;
+            --border: #3d1b69;
+            --neon-pink: #ff2fb3;
+            --neon-cyan: #38f8ff;
+            --text-main: #ffffff;
+            --text-muted: #cbbde6;
+            --chrome: linear-gradient(135deg, #f3f6fa 0%, #9aa5b8 45%, #ffffff 60%, #7d8799 100%);
+        }
+
         * {
             box-sizing: border-box;
         }
@@ -16,42 +29,58 @@ $currentPage = basename($_SERVER['PHP_SELF']);
         body {
             margin: 0;
             font-family: Arial, Helvetica, sans-serif;
-            background-color: #12071f;
-            color: #ffffff;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.5;
         }
 
         header {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 32px;
-            background-color: #1a0b2e;
-            border-bottom: 1px solid #381861;
+            gap: 16px;
+            padding: 12px 28px;
+            background-color: #170929;
+            border-bottom: 1px solid var(--border);
         }
 
         .brand {
             display: inline-flex;
             align-items: center;
+            gap: 10px;
             text-decoration: none;
+            color: #ffffff;
+            font-weight: bold;
+            letter-spacing: 0.08em;
         }
 
         .brand img {
-            height: 44px;
+            height: 52px;
             width: auto;
+            max-width: 190px;
             display: block;
             object-fit: contain;
         }
 
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
+        }
+
         nav a {
-            color: #d8d0e8;
+            color: var(--text-muted);
             text-decoration: none;
-            margin-left: 20px;
             font-size: 0.95rem;
+            padding-bottom: 3px;
         }
 
         nav a:hover,
         nav a.active {
-            color: #ff2fb3;
+            color: var(--neon-pink);
+            border-bottom: 2px solid var(--neon-pink);
         }
 
         main {
@@ -61,89 +90,154 @@ $currentPage = basename($_SERVER['PHP_SELF']);
         }
 
         .hero {
-            background: radial-gradient(circle at top right, rgba(255, 47, 179, 0.25), rgba(36, 14, 66, 0.95));
-            border: 1px solid #3c1a66;
+            background: radial-gradient(circle at top right, rgba(255, 47, 179, 0.22), rgba(56, 248, 255, 0.08), rgba(27, 11, 48, 0.95));
+            border: 1px solid var(--border);
             border-radius: 16px;
             padding: 28px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         h1 {
-            margin: 0 0 10px 0;
-            color: #ff2fb3;
+            margin: 0 0 8px 0;
             font-size: 2rem;
+            background: var(--chrome);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
-        .filter-box {
+        .subtitle {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 24px;
+        }
+
+        .form-grid {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
             align-items: center;
-            background-color: #1e0d36;
-            border: 1px solid #381861;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 24px;
         }
 
-        select,
         input,
+        select,
         button {
             padding: 10px 14px;
             border-radius: 8px;
-            border: 1px solid #53278a;
-            background-color: #140824;
-            color: #ffffff;
+            border: 1px solid #572a8f;
+            background-color: #120720;
+            color: var(--text-main);
             font-size: 0.95rem;
         }
 
-        button,
+        input:focus,
+        select:focus {
+            outline: 2px solid var(--neon-cyan);
+            border-color: var(--neon-cyan);
+        }
+
         .btn {
-            background-color: #ff2fb3;
-            border: none;
-            color: #ffffff;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
             display: inline-block;
             padding: 10px 16px;
             border-radius: 8px;
+            border: none;
+            background-color: var(--neon-pink);
+            color: #ffffff;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
         }
 
         .btn-secondary {
-            background-color: #2d144d;
-            border: 1px solid #53278a;
+            background-color: var(--bg-card);
+            border: 1px solid #572a8f;
+            color: var(--text-main);
+        }
+
+        .btn-danger {
+            background-color: #4a1226;
+            border: 1px solid #ff4d6d;
+            color: #ff9eb0;
+        }
+
+        .alert-error {
+            background-color: #3d0e22;
+            border: 1px solid #ff4d6d;
+            color: #ffd1da;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background-color: #0e3329;
+            border: 1px solid #2ee59d;
+            color: #c6ffe8;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            background-color: #1b0b30;
-            border-radius: 12px;
-            overflow: hidden;
         }
 
         th,
         td {
             padding: 12px 14px;
-            border-bottom: 1px solid #311554;
+            border-bottom: 1px solid #2f1452;
             text-align: left;
             vertical-align: middle;
         }
 
         th {
-            background-color: #271045;
-            color: #c7b8e6;
-            font-size: 0.85rem;
+            background-color: #250f42;
+            color: var(--neon-cyan);
+            font-size: 0.82rem;
             text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
-        img.prod-img {
-            width: 56px;
-            height: 56px;
-            object-fit: cover;
-            border-radius: 8px;
-            background-color: #2d144d;
+        .img-placeholder {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 44px;
+            border-radius: 6px;
+            background-color: var(--bg-card);
+            border: 1px dashed #6a3ab0;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            background-color: var(--bg-card);
+            border: 1px solid #572a8f;
         }
     </style>
 </head>
@@ -151,13 +245,18 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 <body>
     <header>
         <a class="brand" href="index.php">
-            <img src="images/Logo_Datenbank_Hintergrund.jpg" alt="Flasher Logo">
+            <img src="images/logo.png?v=2" alt="Flasher Logo" onload="if (this.nextElementSibling) this.nextElementSibling.style.display='none';" onerror="this.style.display='none';">
+            <span>FLASHER</span>
         </a>
-        <nav>
-            <a href="index.php" class="<?= $currentPage === 'index.php' ? 'active' : '' ?>">Alle Produkte</a>
-            <a href="index.php?category=1" class="<?= (($_GET['category'] ?? '') === '1') ? 'active' : '' ?>">Cocktailpulver</a>
-            <a href="index.php?category=2" class="<?= (($_GET['category'] ?? '') === '2') ? 'active' : '' ?>">Zubehör</a>
-            <a href="index.php?category=3" class="<?= (($_GET['category'] ?? '') === '3') ? 'active' : '' ?>">Liquid</a>
-            <a href="index.php?category=4" class="<?= (($_GET['category'] ?? '') === '4') ? 'active' : '' ?>">Geschenkboxen</a>
+        <nav aria-label="Hauptnavigation">
+            <a href="index.php" class="<?= ($currentPage === 'index.php' && $activeCat === '') ? 'active' : '' ?>">Alle Produkte</a>
+            <a href="index.php?category=1" class="<?= ($currentPage === 'index.php' && $activeCat === '1') ? 'active' : '' ?>">Cocktailpulver</a>
+            <a href="index.php?category=2" class="<?= ($currentPage === 'index.php' && $activeCat === '2') ? 'active' : '' ?>">Zubehör</a>
+            <a href="index.php?category=3" class="<?= ($currentPage === 'index.php' && $activeCat === '3') ? 'active' : '' ?>">Liquid</a>
+            <a href="index.php?category=4" class="<?= ($currentPage === 'index.php' && $activeCat === '4') ? 'active' : '' ?>">Geschenkboxen</a>
             <a href="events.php" class="<?= $currentPage === 'events.php' ? 'active' : '' ?>">Events</a>
-            <a href="admin.php"
+            <a href="admin.php" class="<?= $currentPage === 'admin.php' ? 'active' : '' ?>">Verwalten</a>
+            <a href="orders.php" class="<?= $currentPage === 'orders.php' ? 'active' : '' ?>">Bestellungen</a>
+        </nav>
+    </header>
+    <main>
