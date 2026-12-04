@@ -246,7 +246,6 @@ $activeCat = $_GET['category'] ?? '';
     <header>
         <a class="brand" href="index.php">
             <img src="images/logo.png?v=2" alt="Flasher Logo" onload="if (this.nextElementSibling) this.nextElementSibling.style.display='none';" onerror="this.style.display='none';">
-            <span>FLASHER</span>
         </a>
         <nav aria-label="Hauptnavigation">
             <a href="index.php" class="<?= ($currentPage === 'index.php' && $activeCat === '') ? 'active' : '' ?>">Alle Produkte</a>
