@@ -2,7 +2,7 @@
 $host = 'localhost';
 $dbname = 'isabel-gaechter_';
 $user = 'root';
-$pass = '209jd3Z~b';
+$pass = '';
 
 try {
     $pdo = new PDO(
