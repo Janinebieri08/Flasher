@@ -9,11 +9,22 @@ function db(): PDO
     static $pdo = null;
     if ($pdo === null) {
         $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ]);
+        try {
+            // Fehlt DB_PASS in config.php, gilt ein leeres Passwort
+            $passwort = defined('DB_PASS') ? DB_PASS : '';
+            $pdo = new PDO($dsn, DB_USER, $passwort, [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ]);
+        } catch (PDOException $ex) {
+            http_response_code(500);
+            echo '<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>Flasher</title></head>'
+               . '<body style="font-family:sans-serif;background:#0a070e;color:#f4eff8;padding:2rem">'
+               . '<h1 style="color:#ff2fa6">Keine Verbindung zur Datenbank</h1>'
+               . '<p>Bitte Benutzer und Passwort in config.php prüfen. Details zeigt diagnose.php.</p></body></html>';
+            exit;
+        }
     }
     return $pdo;
 }
