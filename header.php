@@ -239,6 +239,14 @@ $activeCat = $_GET['category'] ?? '';
             background-color: var(--bg-card);
             border: 1px solid #572a8f;
         }
+
+        .brand img {
+            height: 84px;
+            width: auto;
+            max-width: 280px;
+            display: block;
+            object-fit: contain;
+        }
     </style>
 </head>
 
