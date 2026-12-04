@@ -20,7 +20,7 @@ $sql = "
         p.stock_quantity,
         c.name AS category_name
     FROM `product` p
-    LEFT JOIN `category` c ON p.category_id = c.category_id
+    INNER JOIN `category` c ON p.category_id = c.category_id
     WHERE 1=1
 ";
 $params = [];
@@ -40,7 +40,7 @@ if ($searchFilter !== '') {
     $params[':search'] = '%' . $searchFilter . '%';
 }
 
-$sql .= " ORDER BY p.name ASC";
+$sql .= " ORDER BY p.product_id ASC";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -49,13 +49,13 @@ $products = $stmt->fetchAll();
 
 <section class="hero">
     <h1>PULVER REIN, SCHÜTTELN, FERTIG.</h1>
-    <p>Alle Produkte direkt aus eurer Datenbank – mit Kategorie-JOIN, Filter und Bildern.</p>
+    <p class="subtitle">Alle Produkte aus der Datenbank – verknüpft mit der Kategorie und filterbar per GET.</p>
 </section>
 
-<form class="filter-box" method="get" action="index.php">
-    <input type="text" name="search" placeholder="Name suchen..." value="<?= htmlspecialchars($searchFilter) ?>">
+<form class="panel form-grid" method="get" action="index.php">
+    <input type="text" name="search" placeholder="Produktname suchen..." value="<?= htmlspecialchars($searchFilter) ?>">
 
-    <select name="category">
+    <select name="category" aria-label="Kategorie">
         <option value="">Alle Kategorien</option>
         <?php foreach ($categories as $cat): ?>
             <option value="<?= (int)$cat['category_id'] ?>" <?= ($categoryFilter === (string)$cat['category_id']) ? 'selected' : '' ?>>
@@ -64,57 +64,81 @@ $products = $stmt->fetchAll();
         <?php endforeach; ?>
     </select>
 
-    <select name="alcohol">
+    <select name="alcohol" aria-label="Alkohol">
         <option value="">Alkohol egal</option>
         <option value="1" <?= ($alcoholFilter === '1') ? 'selected' : '' ?>>Mit Alkohol</option>
         <option value="0" <?= ($alcoholFilter === '0') ? 'selected' : '' ?>>Ohne Alkohol</option>
     </select>
 
-    <button type="submit">Filtern</button>
+    <button type="submit" class="btn">Filtern</button>
     <a class="btn btn-secondary" href="index.php">Zurücksetzen</a>
 </form>
 
 <p><?= count($products) ?> Produkte gefunden</p>
 
-<table>
-    <thead>
-        <tr>
-            <th>Bild</th>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Kategorie</th>
-            <th>Alkohol</th>
-            <th>Lager</th>
-            <th>Preis</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php foreach ($products as $p): ?>
+<div class="table-wrap">
+    <table>
+        <thead>
             <tr>
-                <td>
-                    <img class="prod-img" src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>">
-                </td>
-                <td><?= (int)$p['product_id'] ?></td>
-                <td>
-                    <strong><?= htmlspecialchars($p['name']) ?></strong><br>
-                    <small><?= htmlspecialchars($p['description']) ?></small>
-                </td>
-                <td><?= htmlspecialchars($p['category_name'] ?? '–') ?></td>
-                <td>
-                    <?php if (!empty($p['alcohol'])): ?>
-                        ja (<?= htmlspecialchars($p['alcohol_content']) ?> %)
-                    <?php else: ?>
-                        nein
-                    <?php endif; ?>
-                </td>
-                <td><?= (int)$p['stock_quantity'] ?></td>
-                <td>CHF <?= number_format((float)$p['price'], 2, '.', '') ?></td>
+                <th>Bild</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Kategorie</th>
+                <th>Alkohol</th>
+                <th>Lager</th>
+                <th>Preis</th>
             </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            <?php if (empty($products)): ?>
+                <tr>
+                    <td colspan="7">Keine passenden Produkte gefunden.</td>
+                </tr>
+            <?php else: ?>
+                <?php foreach ($products as $p): ?>
+                    <?php
+                    $rawImg = trim((string)($p['image_url'] ?? ''));
+                    $imgSrc = '';
+                    if ($rawImg !== '') {
+                        $imgSrc = (str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://') || str_starts_with($rawImg, 'images/'))
+                            ? $rawImg
+                            : 'images/' . ltrim($rawImg, '/');
+                    }
+                    ?>
+                    <tr>
+                        <td>
+                            <?php if ($imgSrc !== ''): ?>
+                                <img src="<?= htmlspecialchars($imgSrc) ?>"
+                                    alt="<?= htmlspecialchars($p['name']) ?>"
+                                    style="width: 64px; height: 44px; object-fit: cover; border-radius: 6px; display: block;"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                                <span class="img-placeholder" style="display: none;">Bild</span>
+                            <?php else: ?>
+                                <span class="img-placeholder">Bild</span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= (int)$p['product_id'] ?></td>
+                        <td>
+                            <strong><?= htmlspecialchars($p['name']) ?></strong>
+                            <?php if (!empty($p['description'])): ?>
+                                <br><span style="color: #cbbde6; font-size: 0.88rem;"><?= htmlspecialchars($p['description']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td><span class="badge"><?= htmlspecialchars($p['category_name']) ?></span></td>
+                        <td>
+                            <?php if (!empty($p['alcohol'])): ?>
+                                ja (<?= htmlspecialchars((string)$p['alcohol_content']) ?> %)
+                            <?php else: ?>
+                                nein
+                            <?php endif; ?>
+                        </td>
+                        <td><?= (int)$p['stock_quantity'] ?></td>
+                        <td>CHF <?= number_format((float)$p['price'], 2, '.', '') ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</div>
 
-</main>
-</body>
-
-</html>
+<?php require_once 'footer.php'; ?>
