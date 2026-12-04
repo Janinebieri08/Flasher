@@ -56,11 +56,11 @@ $activeCat = $_GET['category'] ?? '';
         }
 
         .brand img {
-            height: 100px;
-            width: auto;
-            max-width: 600px;
+            width: 220px;
+            height: 76px;
             display: block;
-            object-fit: contain;
+            object-fit: cover;
+            object-position: center;
         }
 
         nav {
