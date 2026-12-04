@@ -1,12 +1,13 @@
 <?php
 $host = 'localhost';
+$port = '3306';
 $dbname = 'isabel-gaechter_';
-$user = 'root';
-$pass = '';
+$user = 'flasher';
+$pass = 'NEUES_PASSWORT';
 
 try {
     $pdo = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4",
         $user,
         $pass,
         [
