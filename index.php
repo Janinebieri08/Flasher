@@ -118,18 +118,6 @@ function resolveProductImageSrc(string $rawImg): string
 
 <p><?= count($products) ?> Produkte gefunden</p>
 
-<pre style="background:#000;color:#0f0;padding:10px;font-size:12px;">
-Ordner images existiert: <?= is_dir(__DIR__ . '/images') ? 'JA' : 'NEIN' ?>
-
-Ordner flasher/images existiert: <?= is_dir(__DIR__ . '/flasher/images') ? 'JA' : 'NEIN' ?>
-
-Beispiel-DB-Wert (erstes Produkt): <?= htmlspecialchars((string)($products[0]['image_url'] ?? 'leer')) ?>
-
-Dateien in images/: <?= is_dir(__DIR__ . '/images') ? implode(', ', array_slice(scandir(__DIR__ . '/images'), 0, 10)) : '-' ?>
-
-Dateien in flasher/images/: <?= is_dir(__DIR__ . '/flasher/images') ? implode(', ', array_slice(scandir(__DIR__ . '/flasher/images'), 0, 10)) : '-' ?>
-</pre>
-
 <div class="table-wrap">
     <table>
         <thead>
