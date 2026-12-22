@@ -47,7 +47,8 @@ $stmt->execute($params);
 $products = $stmt->fetchAll();
 
 /**
- * Löst Bildpfade aus image_url auf, sodass sowohl 'images/...' als auch 'flasher/images/...' funktionieren.
+ * Löst Bildpfade aus image_url auf, prüft existierende Dateien auf dem Server
+ * und fängt Abweichungen bei flasher/images vs. images sowie Endungen ab.
  */
 function resolveProductImageSrc(string $rawImg): string
 {
@@ -58,12 +59,32 @@ function resolveProductImageSrc(string $rawImg): string
     if (preg_match('#^https?://#i', $clean)) {
         return $clean;
     }
-    if (str_starts_with($clean, 'flasher/')) {
-        return $clean;
+
+    $candidates = [$clean];
+    if (str_starts_with($clean, 'images/')) {
+        $candidates[] = 'flasher/' . $clean;
+    } elseif (str_starts_with($clean, 'flasher/images/')) {
+        $candidates[] = substr($clean, strlen('flasher/'));
     }
-    if (str_starts_with($clean, 'images/') && is_dir(__DIR__ . '/flasher/images')) {
-        return 'flasher/' . $clean;
+
+    $expanded = [];
+    foreach ($candidates as $path) {
+        $expanded[] = $path;
+        $dotPos = strrpos($path, '.');
+        if ($dotPos !== false) {
+            $base = substr($path, 0, $dotPos);
+            foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+                $expanded[] = $base . '.' . $ext;
+            }
+        }
     }
+
+    foreach (array_unique($expanded) as $candidate) {
+        if (is_file(__DIR__ . '/' . $candidate)) {
+            return $candidate;
+        }
+    }
+
     return $clean;
 }
 ?>
