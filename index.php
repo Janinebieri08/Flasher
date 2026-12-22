@@ -147,11 +147,11 @@ function resolveProductImageSrc(string $rawImg): string
                         <td>
                             <?php if ($imgSrc !== ''): ?>
                                 <img src="<?= htmlspecialchars($imgSrc) ?>" alt="<?= htmlspecialchars((string)$p['name']) ?>"
-                                    style="width: 64px; height: 44px; object-fit: cover; border-radius: 6px; display: block;"
+                                    style="width: 68px; height: 92px; object-fit: contain; background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; display: block;"
                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
-                                <span class="img-placeholder" style="display: none;">Bild</span>
+                                <span class="img-placeholder" style="display: none; width: 68px; height: 92px;">Bild</span>
                             <?php else: ?>
-                                <span class="img-placeholder">Bild</span>
+                                <span class="img-placeholder" style="width: 68px; height: 92px;">Bild</span>
                             <?php endif; ?>
                         </td>
                         <td><?= (int)$p['product_id'] ?></td>
