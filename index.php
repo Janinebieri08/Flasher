@@ -8,6 +8,48 @@ $categoryFilter = $_GET['category'] ?? '';
 $alcoholFilter  = $_GET['alcohol'] ?? '';
 $searchFilter   = trim($_GET['search'] ?? '');
 
+$categoryNamesById = [];
+foreach ($categories as $cat) {
+    $categoryNamesById[(string)$cat['category_id']] = (string)$cat['name'];
+}
+
+/**
+ * Prüft, ob für eine Kategorie ein Alkohol-Filter sinnvoll ist.
+ * Geschenkboxen und Zubehör haben keinen Mit-/Ohne-Alkohol-Status.
+ */
+function categorySupportsAlcoholFilter(string $categoryName): bool
+{
+    $normalized = mb_strtolower(trim($categoryName), 'UTF-8');
+    if ($normalized === '') {
+        return true;
+    }
+
+    $nonAlcoholKeywords = [
+        'geschenk',
+        'box',
+        'zubehör',
+        'zubehoer',
+        'accessoire',
+    ];
+
+    foreach ($nonAlcoholKeywords as $keyword) {
+        if (str_contains($normalized, $keyword)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+$selectedCategoryName = ($categoryFilter !== '' && isset($categoryNamesById[$categoryFilter]))
+    ? $categoryNamesById[$categoryFilter]
+    : '';
+$showAlcoholFilter = categorySupportsAlcoholFilter($selectedCategoryName);
+
+if (!$showAlcoholFilter) {
+    $alcoholFilter = '';
+}
+
 $sql = "
     SELECT
         p.product_id,
@@ -30,7 +72,7 @@ if ($categoryFilter !== '' && ctype_digit($categoryFilter)) {
     $params[':category_id'] = (int)$categoryFilter;
 }
 
-if ($alcoholFilter === '1' || $alcoholFilter === '0') {
+if ($showAlcoholFilter && ($alcoholFilter === '1' || $alcoholFilter === '0')) {
     $sql .= " AND p.alcohol = :alcohol";
     $params[':alcohol'] = (int)$alcoholFilter;
 }
@@ -94,19 +136,23 @@ function resolveProductImageSrc(string $rawImg): string
     <p class="subtitle">Alle Produkte aus der Datenbank – verknüpft mit der Kategorie und filterbar per GET.</p>
 </section>
 
-<form class="panel form-grid" method="get" action="index.php">
+<form class="panel form-grid" method="get" action="index.php" id="filterForm">
     <input type="text" name="search" placeholder="Produktname suchen..." value="<?= htmlspecialchars($searchFilter) ?>">
 
-    <select name="category" aria-label="Kategorie">
+    <select name="category" id="categorySelect" aria-label="Kategorie">
         <option value="">Alle Kategorien</option>
         <?php foreach ($categories as $cat): ?>
-            <option value="<?= (int)$cat['category_id'] ?>" <?= ($categoryFilter === (string)$cat['category_id']) ? 'selected' : '' ?>>
+            <?php $supportsAlc = categorySupportsAlcoholFilter((string)$cat['name']) ? '1' : '0'; ?>
+            <option value="<?= (int)$cat['category_id'] ?>"
+                data-supports-alcohol="<?= $supportsAlc ?>"
+                <?= ($categoryFilter === (string)$cat['category_id']) ? 'selected' : '' ?>>
                 <?= htmlspecialchars($cat['name']) ?>
             </option>
         <?php endforeach; ?>
     </select>
 
-    <select name="alcohol" aria-label="Alkohol">
+    <select name="alcohol" id="alcoholSelect" aria-label="Alkohol"
+        <?= !$showAlcoholFilter ? 'style="display:none;" disabled' : '' ?>>
         <option value="">Alkohol egal</option>
         <option value="1" <?= ($alcoholFilter === '1') ? 'selected' : '' ?>>Mit Alkohol</option>
         <option value="0" <?= ($alcoholFilter === '0') ? 'selected' : '' ?>>Ohne Alkohol</option>
@@ -140,6 +186,8 @@ function resolveProductImageSrc(string $rawImg): string
                 <?php foreach ($products as $p): ?>
                     <?php
                     $imgSrc = resolveProductImageSrc((string)($p['image_url'] ?? ''));
+                    $catName = (string)($p['category_name'] ?? '');
+                    $supportsAlcoholCol = categorySupportsAlcoholFilter($catName);
                     $hasAlc = ((int)($p['alcohol'] ?? 0)) === 1;
                     $alcVal = number_format((float)($p['alcohol_content'] ?? 0), 2, '.', '');
                     ?>
@@ -161,8 +209,14 @@ function resolveProductImageSrc(string $rawImg): string
                                 <br><span style="color: var(--text-muted); font-size: 0.85rem;"><?= htmlspecialchars((string)$p['description']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td><span class="badge"><?= htmlspecialchars((string)$p['category_name']) ?></span></td>
-                        <td><?= $hasAlc ? 'ja (' . htmlspecialchars($alcVal) . '%)' : 'nein' ?></td>
+                        <td><span class="badge"><?= htmlspecialchars($catName) ?></span></td>
+                        <td>
+                            <?php if (!$supportsAlcoholCol): ?>
+                                –
+                            <?php else: ?>
+                                <?= $hasAlc ? 'ja (' . htmlspecialchars($alcVal) . '%)' : 'nein' ?>
+                            <?php endif; ?>
+                        </td>
                         <td><?= (int)($p['stock_quantity'] ?? 0) ?></td>
                         <td>CHF <?= number_format((float)($p['price'] ?? 0), 2, '.', '') ?></td>
                     </tr>
@@ -171,5 +225,29 @@ function resolveProductImageSrc(string $rawImg): string
         </tbody>
     </table>
 </div>
+
+<script>
+    (function() {
+        const categorySelect = document.getElementById('categorySelect');
+        const alcoholSelect = document.getElementById('alcoholSelect');
+        if (!categorySelect || !alcoholSelect) return;
+
+        function syncAlcoholFilter() {
+            const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+            const supportsAlcohol = selectedOption ?
+                selectedOption.getAttribute('data-supports-alcohol') !== '0' :
+                true;
+
+            alcoholSelect.disabled = !supportsAlcohol;
+            alcoholSelect.style.display = supportsAlcohol ? '' : 'none';
+            if (!supportsAlcohol) {
+                alcoholSelect.value = '';
+            }
+        }
+
+        categorySelect.addEventListener('change', syncAlcoholFilter);
+        syncAlcoholFilter();
+    })();
+</script>
 
 <?php require_once 'footer.php'; ?>
